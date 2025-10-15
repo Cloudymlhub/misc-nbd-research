@@ -1,10 +1,17 @@
+"""
+Tobit Regression Model (Censored Regression)
+
+Implements a censored normal regression suitable for continuous dependent
+variables that are bounded at lower and/or upper limits.
+Example use case: Loss Given Default (LGD) between 0 and 1.
+"""
+
 import pandas as pd
 import numpy as np
 from scipy import stats
 from scipy.optimize import minimize
 from scipy.special import log_ndtr  # numerically stable log(CDF)
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
-from statsmodels.stats.outliers_influence import variance_inflation_factor
 from numdifftools import Hessian
 
 

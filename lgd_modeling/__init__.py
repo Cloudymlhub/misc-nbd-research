@@ -11,6 +11,8 @@ __version__ = "0.1.0"
 from .data_generator import generate_lgd_data, add_time_dimension
 from .sampling_utils import flexible_sample, get_sample_summary
 from .representativeness import psi_analysis, calculate_pai, get_rag_status
+
+# Import from modeling subpackage
 from .modeling import (
     TobitModel,
     prepare_features,
@@ -18,6 +20,7 @@ from .modeling import (
     check_coefficient_signs,
     create_expected_signs_template,
 )
+
 from .eda_utils import (
     univariate_summary,
     correlation_with_target,

@@ -5,36 +5,41 @@ Generates synthetic LGD data with configurable parameters
 
 import numpy as np
 import pandas as pd
+from typing import Optional
 from scipy.stats import beta
 
 
 def generate_lgd_data(
-    n_rows=5000,
-    lgd_mean=0.45,
-    lgd_concentration=10,
-    censored_prob=0.15,
-    random_state=42
-):
+    n_rows: int = 5000,
+    lgd_mean: float = 0.45,
+    lgd_concentration: float = 10,
+    censored_prob: float = 0.15,
+    random_state: int = 42
+) -> pd.DataFrame:
     """
     Generate synthetic Stage 3 LGD dataset.
     
     Parameters
     ----------
-    n_rows : int
+    n_rows : int, default=5000
         Number of observations to generate
-    lgd_mean : float
+    lgd_mean : float, default=0.45
         Target mean for LGD (between 0 and 1)
-    lgd_concentration : float
+    lgd_concentration : float, default=10
         Concentration parameter for beta distribution (higher = less variance)
-    censored_prob : float
+    censored_prob : float, default=0.15
         Probability of censored values (0 or 1)
-    random_state : int
+    random_state : int, default=42
         Random seed for reproducibility
         
     Returns
     -------
     pd.DataFrame
-        Synthetic LGD dataset with 6 columns
+        Synthetic LGD dataset with 7 columns:
+        - exposure_amount, collateral_value (numeric)
+        - region, product_type (categorical)
+        - collateral_secured, recovery_initiated (binary)
+        - lgd (target)
     """
     np.random.seed(random_state)
     
@@ -100,7 +105,11 @@ def generate_lgd_data(
     return df
 
 
-def add_time_dimension(df, start_date='2020-01-01', end_date='2024-12-31'):
+def add_time_dimension(
+    df: pd.DataFrame,
+    start_date: str = '2020-01-01',
+    end_date: str = '2024-12-31'
+) -> pd.DataFrame:
     """
     Add a time dimension to the dataset for time-based sampling.
     
@@ -108,10 +117,10 @@ def add_time_dimension(df, start_date='2020-01-01', end_date='2024-12-31'):
     ----------
     df : pd.DataFrame
         Input dataframe
-    start_date : str
-        Start date for the time range
-    end_date : str
-        End date for the time range
+    start_date : str, default='2020-01-01'
+        Start date for the time range (YYYY-MM-DD format)
+    end_date : str, default='2024-12-31'
+        End date for the time range (YYYY-MM-DD format)
         
     Returns
     -------
