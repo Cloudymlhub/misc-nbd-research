@@ -51,7 +51,7 @@ The `stratify_column` parameter was redundant - it's the same as `sample_column`
 
 ### Before
 ```python
-flexible_sample(
+sample(
     df,
     sample_column=None,
     stratify_column='region',  # Redundant!
@@ -61,7 +61,7 @@ flexible_sample(
 
 ### After
 ```python
-flexible_sample(
+sample(
     df,
     sample_column='region',  # Used for stratification!
     is_date=False
@@ -71,13 +71,13 @@ flexible_sample(
 ### Usage Examples
 ```python
 # 1. Time-based sampling
-splits = flexible_sample(df, sample_column='date', is_date=True)
+splits = sample(df, sample_column='date', is_date=True)
 
 # 2. Stratified categorical sampling
-splits = flexible_sample(df, sample_column='region', is_date=False)
+splits = sample(df, sample_column='region', is_date=False)
 
 # 3. Random sampling (no stratification)
-splits = flexible_sample(df, sample_column=None, is_date=False)
+splits = sample(df, sample_column=None, is_date=False)
 ```
 
 ---
@@ -109,7 +109,7 @@ def add_time_dimension(
 ```python
 from typing import Dict, Optional, Tuple
 
-def flexible_sample(
+def sample(
     df: pd.DataFrame,
     sample_column: Optional[str] = None,
     is_date: bool = True,
@@ -178,7 +178,7 @@ from lgd_modeling.modeling.utils import check_coefficient_signs
 ### Cell 11 (Sampling) - Updated
 **Before:**
 ```python
-splits = flexible_sample(
+splits = sample(
     df_lgd,
     sample_column=None,
     stratify_column='region',  # Redundant
@@ -188,7 +188,7 @@ splits = flexible_sample(
 
 **After:**
 ```python
-splits = flexible_sample(
+splits = sample(
     df_lgd,
     sample_column='region',  # Simplified!
     is_date=False
@@ -237,7 +237,7 @@ All functionality verified:
 - Can be safely deleted once migration verified
 
 ### For New Code
-- Use simplified `flexible_sample()` API (no `stratify_column`)
+- Use simplified `sample()` API (no `stratify_column`)
 - Import from `lgd_modeling.modeling` as before
 - Benefit from IDE type checking and autocomplete
 

@@ -9,7 +9,7 @@ __version__ = "0.1.0"
 
 # Import main classes and functions for easy access
 from .data_generator import generate_lgd_data, add_time_dimension
-from .sampling_utils import flexible_sample, get_sample_summary
+from .sampling_utils import sample, get_sample_summary
 from .representativeness import psi_analysis, calculate_pai, get_rag_status
 
 # Import from modeling subpackage
@@ -45,7 +45,7 @@ __all__ = [
     "generate_lgd_data",
     "add_time_dimension",
     # Sampling
-    "flexible_sample",
+    "sample",
     "get_sample_summary",
     # Representativeness
     "psi_analysis",

@@ -182,7 +182,7 @@ poetry run pytest --cov=lgd_modeling --cov-report=term-missing
 - `add_time_dimension()`: Add date column for time-based sampling
 
 ### `sampling_utils.py`
-- `flexible_sample()`: Perform time-based or categorical sampling
+- `sample()`: Perform time-based or categorical sampling
 - `get_sample_summary()`: Generate sample statistics
 
 ### `representativeness.py`
