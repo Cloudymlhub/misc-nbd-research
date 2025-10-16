@@ -7,12 +7,16 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 import numpy as np
 import pandas as pd
+from IPython.display import display, Markdown
 
 # Set style
 sns.set_style("whitegrid")
 plt.rcParams['figure.figsize'] = (10, 6)
 plt.rcParams['font.size'] = 10
 
+def mprint(msg):
+    """Helper to print as Markdown in notebooks"""
+    display(Markdown(msg))
 
 def plot_distribution(data, column, title=None, bins=50, kde=True):
     """

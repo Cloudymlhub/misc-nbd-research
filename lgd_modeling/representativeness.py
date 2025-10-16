@@ -5,27 +5,19 @@ PSI (Population Stability Index) and PAI (Population Attribute Index) calculatio
 
 import pandas as pd
 import numpy as np
+from typing import List, Optional, Union
 
 
-def calculate_psi(expected, actual, buckets=10, epsilon=1e-10):
+def calculate_psi(
+    expected: Union[np.ndarray, pd.Series, List],
+    actual: Union[np.ndarray, pd.Series, List],
+    buckets: int = 10,
+    epsilon: float = 1e-10
+) -> float:
     """
     Calculate Population Stability Index (PSI) between two distributions.
     
-    Parameters
-    ----------
-    expected : array-like
-        Expected (baseline) distribution values
-    actual : array-like
-        Actual (comparison) distribution values
-    buckets : int
-        Number of buckets for binning (for continuous variables)
-    epsilon : float
-        Small value to avoid division by zero
-        
-    Returns
-    -------
-    float
-        PSI value
+    PSI measures distribution stability. Lower values indicate more stability.
     """
     # Create bins based on expected distribution
     breakpoints = np.percentile(expected, np.linspace(0, 100, buckets + 1))
@@ -45,23 +37,15 @@ def calculate_psi(expected, actual, buckets=10, epsilon=1e-10):
     return psi
 
 
-def calculate_psi_categorical(expected, actual, epsilon=1e-10):
+def calculate_psi_categorical(
+    expected: Union[np.ndarray, pd.Series, List],
+    actual: Union[np.ndarray, pd.Series, List],
+    epsilon: float = 1e-10
+) -> float:
     """
     Calculate PSI for categorical variables.
     
-    Parameters
-    ----------
-    expected : array-like
-        Expected (baseline) categorical values
-    actual : array-like
-        Actual (comparison) categorical values
-    epsilon : float
-        Small value to avoid division by zero
-        
-    Returns
-    -------
-    float
-        PSI value
+    Returns PSI value measuring distribution difference between categories.
     """
     # Get value counts as proportions
     expected_prop = pd.Series(expected).value_counts(normalize=True).sort_index()
@@ -78,47 +62,36 @@ def calculate_psi_categorical(expected, actual, epsilon=1e-10):
     return psi
 
 
-def get_rag_status(psi_value):
+def get_rag_status(
+    psi_value: float,
+    green_threshold: float,
+    amber_threshold: float
+) -> str:
     """
     Get RAG (Red/Amber/Green) status based on PSI value.
     
-    Parameters
-    ----------
-    psi_value : float
-        PSI value
-        
-    Returns
-    -------
-    str
-        RAG status with emoji
+    Returns status string with emoji (🟢 Green, 🟡 Amber, or 🔴 Red).
     """
-    if psi_value < 0.1:
+    if psi_value < green_threshold:
         return "🟢 Green"
-    elif psi_value < 0.25:
+    elif psi_value < amber_threshold:
         return "🟡 Amber"
     else:
         return "🔴 Red"
 
 
-def psi_analysis(reference_df, comparison_df, columns, categorical_cols=None):
+def psi_analysis(
+    reference_df: pd.DataFrame,
+    comparison_df: pd.DataFrame,
+    columns: List[str],
+    green_threshold: float = 0.1,
+    amber_threshold: float = 0.25,
+    categorical_cols: Optional[List[str]] = None
+) -> pd.DataFrame:
     """
     Perform PSI analysis for multiple columns.
     
-    Parameters
-    ----------
-    reference_df : pd.DataFrame
-        Reference (expected) dataset
-    comparison_df : pd.DataFrame
-        Comparison (actual) dataset
-    columns : list
-        List of column names to analyze
-    categorical_cols : list, optional
-        List of categorical columns (uses different PSI calculation)
-        
-    Returns
-    -------
-    pd.DataFrame
-        PSI results with RAG status
+    Returns DataFrame with PSI results and RAG status for each column.
     """
     if categorical_cols is None:
         categorical_cols = []
@@ -134,31 +107,22 @@ def psi_analysis(reference_df, comparison_df, columns, categorical_cols=None):
         results.append({
             'Variable': col,
             'PSI': psi,
-            'RAG Status': get_rag_status(psi)
+            'RAG Status': get_rag_status(psi, green_threshold=green_threshold, amber_threshold=amber_threshold)
         })
     
     return pd.DataFrame(results)
 
 
-def calculate_pai(reference_df, comparison_df, attribute_col):
+def calculate_pai(
+    reference_df: pd.DataFrame,
+    comparison_df: pd.DataFrame,
+    attribute_col: str
+) -> pd.DataFrame:
     """
     Calculate Population Attribute Index (PAI) for a categorical attribute.
     
     PAI measures the difference in distribution of a categorical variable.
-    
-    Parameters
-    ----------
-    reference_df : pd.DataFrame
-        Reference dataset
-    comparison_df : pd.DataFrame
-        Comparison dataset
-    attribute_col : str
-        Categorical column name
-        
-    Returns
-    -------
-    pd.DataFrame
-        PAI analysis by category
+    Returns DataFrame with category distributions and differences.
     """
     ref_dist = reference_df[attribute_col].value_counts(normalize=True).sort_index()
     comp_dist = comparison_df[attribute_col].value_counts(normalize=True).sort_index()
@@ -174,5 +138,29 @@ def calculate_pai(reference_df, comparison_df, attribute_col):
         'Comparison %': (comp_dist.values * 100).round(2),
         'Difference (pp)': ((comp_dist.values - ref_dist.values) * 100).round(2)
     })
+
+    # Calculate overall Population Attribute Index
+    abs_diff = np.abs(ref_dist.values - comp_dist.values)
+    pai_score = 1 - 0.5 * np.sum(abs_diff)
+
+    pai_df.attrs["PAI"] = round(pai_score, 4)
     
     return pai_df
+
+
+def get_pai_rag_status(
+    pai_value: float,
+    green_threshold: float,
+    amber_threshold: float
+) -> str:
+    """
+    Get RAG (Red/Amber/Green) status based on PAI value.
+    
+    Returns status string with emoji (🟢 Green, 🟡 Amber, or 🔴 Red).
+    """
+    if pai_value >= green_threshold:
+        return "🟢 Green"
+    elif pai_value >= amber_threshold:
+        return "🟡 Amber"
+    else:
+        return "🔴 Red"

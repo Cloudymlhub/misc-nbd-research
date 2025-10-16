@@ -117,7 +117,7 @@ class TobitModel:
     # ---------------------------------------------------------------------- #
     # Fit
     # ---------------------------------------------------------------------- #
-    def fit(self, X, y):
+    def fit(self, X, y, max_iter=1000):
         """
         Fit the Tobit model via maximum likelihood estimation.
 
@@ -127,7 +127,8 @@ class TobitModel:
             Feature matrix (must include intercept if desired).
         y : pd.Series or np.ndarray
             Target variable.
-
+        max_iter : int
+            Maximum number of iterations for the optimizer.
         Returns
         -------
         TobitModel
@@ -156,7 +157,7 @@ class TobitModel:
             params_init,
             args=(X, y),
             method="BFGS",
-            options={"maxiter": 1000},
+            options={"maxiter": max_iter},
         )
 
         self.params = result.x[:-1]

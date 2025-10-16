@@ -19,27 +19,11 @@ def generate_lgd_data(
     """
     Generate synthetic Stage 3 LGD dataset.
     
-    Parameters
-    ----------
-    n_rows : int, default=5000
-        Number of observations to generate
-    lgd_mean : float, default=0.45
-        Target mean for LGD (between 0 and 1)
-    lgd_concentration : float, default=10
-        Concentration parameter for beta distribution (higher = less variance)
-    censored_prob : float, default=0.15
-        Probability of censored values (0 or 1)
-    random_state : int, default=42
-        Random seed for reproducibility
-        
-    Returns
-    -------
-    pd.DataFrame
-        Synthetic LGD dataset with 7 columns:
-        - exposure_amount, collateral_value (numeric)
-        - region, product_type (categorical)
-        - collateral_secured, recovery_initiated (binary)
-        - lgd (target)
+    Returns synthetic LGD dataset with 7 columns:
+    - exposure_amount, collateral_value (numeric)
+    - region, product_type (categorical)
+    - collateral_secured, recovery_initiated (binary)
+    - lgd (target)
     """
     np.random.seed(random_state)
     
@@ -113,19 +97,7 @@ def add_time_dimension(
     """
     Add a time dimension to the dataset for time-based sampling.
     
-    Parameters
-    ----------
-    df : pd.DataFrame
-        Input dataframe
-    start_date : str, default='2020-01-01'
-        Start date for the time range (YYYY-MM-DD format)
-    end_date : str, default='2024-12-31'
-        End date for the time range (YYYY-MM-DD format)
-        
-    Returns
-    -------
-    pd.DataFrame
-        DataFrame with added 'date' column
+    Returns DataFrame with added 'date' column.
     """
     dates = pd.date_range(start=start_date, end=end_date, periods=len(df))
     df_copy = df.copy()

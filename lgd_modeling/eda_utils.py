@@ -5,26 +5,20 @@ Univariate and bivariate analysis functions
 
 import pandas as pd
 import numpy as np
+from typing import Dict, List, Optional, Any
 from scipy.stats import spearmanr, chi2_contingency
 from sklearn.preprocessing import StandardScaler
 from statsmodels.stats.outliers_influence import variance_inflation_factor
 
 
-def univariate_summary(df, target_col='lgd'):
+def univariate_summary(
+    df: pd.DataFrame,
+    target_col: str = 'lgd'
+) -> Dict[str, pd.DataFrame]:
     """
     Generate comprehensive univariate summary statistics.
     
-    Parameters
-    ----------
-    df : pd.DataFrame
-        Input dataframe
-    target_col : str
-        Name of the target column
-        
-    Returns
-    -------
-    dict
-        Dictionary with 'numeric' and 'categorical' summaries
+    Returns dictionary with 'numeric' and 'categorical' summaries.
     """
     numeric_cols = df.select_dtypes(include=[np.number]).columns.tolist()
     categorical_cols = df.select_dtypes(exclude=[np.number]).columns.tolist()
@@ -57,23 +51,15 @@ def univariate_summary(df, target_col='lgd'):
     }
 
 
-def correlation_with_target(df, target_col='lgd', method='spearman'):
+def correlation_with_target(
+    df: pd.DataFrame,
+    target_col: str = 'lgd',
+    method: str = 'spearman'
+) -> pd.DataFrame:
     """
     Calculate correlation of all features with target variable.
     
-    Parameters
-    ----------
-    df : pd.DataFrame
-        Input dataframe
-    target_col : str
-        Target column name
-    method : str
-        Correlation method ('spearman' or 'pearson')
-        
-    Returns
-    -------
-    pd.DataFrame
-        Correlations sorted by absolute value
+    Returns correlations sorted by absolute value. Method can be 'spearman'.
     """
     numeric_cols = df.select_dtypes(include=[np.number]).columns.tolist()
     
@@ -101,21 +87,14 @@ def correlation_with_target(df, target_col='lgd', method='spearman'):
     return corr_df
 
 
-def calculate_vif(df, feature_cols):
+def calculate_vif(
+    df: pd.DataFrame,
+    feature_cols: List[str]
+) -> pd.DataFrame:
     """
     Calculate Variance Inflation Factor (VIF) for multicollinearity detection.
     
-    Parameters
-    ----------
-    df : pd.DataFrame
-        Input dataframe
-    feature_cols : list
-        List of feature column names to analyze
-        
-    Returns
-    -------
-    pd.DataFrame
-        VIF values for each feature
+    Returns VIF values for each feature sorted by VIF (descending).
     """
     # Prepare data
     X = df[feature_cols].copy()
@@ -139,25 +118,17 @@ def calculate_vif(df, feature_cols):
     return vif_df
 
 
-def crosstab_analysis(df, col1, col2, normalize=True):
+def crosstab_analysis(
+    df: pd.DataFrame,
+    col1: str,
+    col2: str,
+    normalize: bool = True
+) -> Dict[str, Any]:
     """
     Create cross-tabulation for two categorical variables.
     
-    Parameters
-    ----------
-    df : pd.DataFrame
-        Input dataframe
-    col1 : str
-        First categorical column
-    col2 : str
-        Second categorical column
-    normalize : bool
-        If True, show proportions; otherwise show counts
-        
-    Returns
-    -------
-    pd.DataFrame
-        Cross-tabulation with chi-square test results
+    Returns cross-tabulation with chi-square test results.
+    If normalize=True, shows proportions; otherwise shows counts.
     """
     # Create crosstab
     crosstab = pd.crosstab(
@@ -180,23 +151,15 @@ def crosstab_analysis(df, col1, col2, normalize=True):
     }
 
 
-def binary_association(df, bin_col1, bin_col2):
+def binary_association(
+    df: pd.DataFrame,
+    bin_col1: str,
+    bin_col2: str
+) -> Dict[str, Any]:
     """
     Analyze association between two binary variables.
     
-    Parameters
-    ----------
-    df : pd.DataFrame
-        Input dataframe
-    bin_col1 : str
-        First binary column
-    bin_col2 : str
-        Second binary column
-        
-    Returns
-    -------
-    dict
-        Association metrics including odds ratio and chi-square
+    Returns association metrics including odds ratio and chi-square test results.
     """
     crosstab = pd.crosstab(df[bin_col1], df[bin_col2])
     
@@ -219,23 +182,15 @@ def binary_association(df, bin_col1, bin_col2):
     }
 
 
-def target_rate_by_category(df, categorical_col, target_col='lgd'):
+def target_rate_by_category(
+    df: pd.DataFrame,
+    categorical_col: str,
+    target_col: str = 'lgd'
+) -> pd.DataFrame:
     """
     Calculate mean target value by categorical variable levels.
     
-    Parameters
-    ----------
-    df : pd.DataFrame
-        Input dataframe
-    categorical_col : str
-        Categorical column name
-    target_col : str
-        Target column name
-        
-    Returns
-    -------
-    pd.DataFrame
-        Mean, median, and std of target by category
+    Returns mean, median, and std of target by category sorted by mean.
     """
     summary = df.groupby(categorical_col)[target_col].agg([
         ('count', 'count'),
