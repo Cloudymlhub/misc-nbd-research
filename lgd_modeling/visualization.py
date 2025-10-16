@@ -295,3 +295,140 @@ def plot_actual_vs_predicted(y_true, y_pred, title='Actual vs Predicted'):
     
     plt.tight_layout()
     return fig
+
+
+def plot_model_comparison(y_true, y_pred_model1, y_pred_model2, 
+                          r2_model1, r2_model2,
+                          model1_name='Model 1', model2_name='Model 2',
+                          highlight_bounds=None):
+    """
+    Side-by-side comparison of two models' predictions.
+    
+    Parameters
+    ----------
+    y_true : array-like
+        True values
+    y_pred_model1 : array-like
+        Predictions from model 1
+    y_pred_model2 : array-like
+        Predictions from model 2
+    r2_model1 : float
+        R² score for model 1
+    r2_model2 : float
+        R² score for model 2
+    model1_name : str
+        Name of model 1
+    model2_name : str
+        Name of model 2
+    highlight_bounds : tuple, optional
+        (lower, upper) bounds to highlight violations in model 2 (e.g., (0, 1))
+        
+    Returns
+    -------
+    matplotlib.figure.Figure
+        Figure object
+    """
+    fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+    
+    # Model 1 predictions (subplot 1)
+    axes[0].scatter(y_true, y_pred_model1, alpha=0.5, s=30, 
+                    color='steelblue', edgecolors='navy', linewidth=0.5)
+    axes[0].plot([0, 1], [0, 1], 'r--', linewidth=2, label='Perfect Prediction')
+    axes[0].set_xlabel('Actual LGD', fontsize=11, fontweight='bold')
+    axes[0].set_ylabel('Predicted LGD', fontsize=11, fontweight='bold')
+    axes[0].set_title(f'{model1_name} (R²={r2_model1:.4f})', fontsize=12, fontweight='bold')
+    axes[0].set_xlim(-0.05, 1.05)
+    axes[0].set_ylim(-0.05, 1.05)
+    axes[0].grid(alpha=0.3)
+    axes[0].legend()
+    
+    # Model 2 predictions (subplot 2)
+    axes[1].scatter(y_true, y_pred_model2, alpha=0.5, s=30, 
+                    color='coral', edgecolors='darkred', linewidth=0.5)
+    axes[1].plot([0, 1], [0, 1], 'r--', linewidth=2, label='Perfect Prediction')
+    axes[1].set_xlabel('Actual LGD', fontsize=11, fontweight='bold')
+    axes[1].set_ylabel('Predicted LGD', fontsize=11, fontweight='bold')
+    axes[1].set_title(f'{model2_name} (R²={r2_model2:.4f})', fontsize=12, fontweight='bold')
+    axes[1].set_xlim(-0.05, 1.05)
+    axes[1].set_ylim(-0.05, 1.05)
+    axes[1].grid(alpha=0.3)
+    
+    # Highlight predictions outside bounds if specified
+    if highlight_bounds is not None:
+        lower, upper = highlight_bounds
+        outside_bounds = (y_pred_model2 < lower) | (y_pred_model2 > upper)
+        if outside_bounds.sum() > 0:
+            axes[1].scatter(y_true[outside_bounds], y_pred_model2[outside_bounds], 
+                           alpha=0.8, s=50, color='red', marker='x', linewidth=2, 
+                           label=f'Outside [{lower},{upper}] ({outside_bounds.sum()} obs)')
+    axes[1].legend()
+    
+    plt.tight_layout()
+    return fig
+
+
+def plot_metrics_comparison_bars(comparison_df, 
+                                  model1_col_suffix='_Tobit', 
+                                  model2_col_suffix='_OLS',
+                                  model1_name='Tobit', 
+                                  model2_name='OLS',
+                                  dataset_col='dataset'):
+    """
+    Create side-by-side bar charts comparing model metrics.
+    
+    Parameters
+    ----------
+    comparison_df : pd.DataFrame
+        DataFrame with merged metrics from both models
+    model1_col_suffix : str
+        Suffix for model 1 columns (e.g., '_Tobit')
+    model2_col_suffix : str
+        Suffix for model 2 columns (e.g., '_OLS')
+    model1_name : str
+        Display name for model 1
+    model2_name : str
+        Display name for model 2
+    dataset_col : str
+        Name of the dataset column
+        
+    Returns
+    -------
+    matplotlib.figure.Figure
+        Figure object
+    """
+    fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+    
+    # Prepare data
+    datasets = comparison_df[dataset_col].str.capitalize().tolist()
+    r2_model1 = comparison_df[f'R2{model1_col_suffix}'].tolist()
+    r2_model2 = comparison_df[f'R2{model2_col_suffix}'].tolist()
+    rmse_model1 = comparison_df[f'RMSE{model1_col_suffix}'].tolist()
+    rmse_model2 = comparison_df[f'RMSE{model2_col_suffix}'].tolist()
+    
+    x = np.arange(len(datasets))
+    width = 0.35
+    
+    # R² comparison
+    axes[0].bar(x - width/2, r2_model1, width, label=model1_name, color='steelblue', alpha=0.8)
+    axes[0].bar(x + width/2, r2_model2, width, label=model2_name, color='coral', alpha=0.8)
+    axes[0].set_xlabel('Dataset', fontsize=11, fontweight='bold')
+    axes[0].set_ylabel('R² Score', fontsize=11, fontweight='bold')
+    axes[0].set_title(f'R² Comparison: {model1_name} vs {model2_name}', fontsize=12, fontweight='bold')
+    axes[0].set_xticks(x)
+    axes[0].set_xticklabels(datasets)
+    axes[0].legend()
+    axes[0].grid(axis='y', alpha=0.3)
+    
+    # RMSE comparison
+    axes[1].bar(x - width/2, rmse_model1, width, label=model1_name, color='steelblue', alpha=0.8)
+    axes[1].bar(x + width/2, rmse_model2, width, label=model2_name, color='coral', alpha=0.8)
+    axes[1].set_xlabel('Dataset', fontsize=11, fontweight='bold')
+    axes[1].set_ylabel('RMSE', fontsize=11, fontweight='bold')
+    axes[1].set_title(f'RMSE Comparison: {model1_name} vs {model2_name} (Lower is Better)', fontsize=12, fontweight='bold')
+    axes[1].set_xticks(x)
+    axes[1].set_xticklabels(datasets)
+    axes[1].legend()
+    axes[1].grid(axis='y', alpha=0.3)
+    
+    plt.tight_layout()
+    return fig
